@@ -128,37 +128,11 @@ p {
 }
 
 .brand-mark {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgba(94, 234, 212, 0.18), rgba(139, 92, 246, 0.3));
-  border: 1px solid rgba(94, 234, 212, 0.38);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-
-.brand-mark.light {
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.brand-mark__core {
-  position: relative;
-  z-index: 1;
-  font-weight: 800;
-  font-size: 1.1rem;
-  background: linear-gradient(135deg, var(--primary), #f0abfc 60%, rgba(255, 255, 255, 0.9));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.brand-mark__orbit {
-  position: absolute;
-  inset: 8px;
-  border-radius: 10px;
-  border: 1px solid rgba(125, 211, 252, 0.5);
+  display: block;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 40px;
+  object-fit: contain;
 }
 
 .main-nav {

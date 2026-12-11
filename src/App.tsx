@@ -73,12 +73,9 @@ const serviceIcons: Record<string, typeof Rocket> = {
   ShieldCheck,
 }
 
-function LogoMark({ light = false }: { light?: boolean }) {
+function LogoMark() {
   return (
-    <div className={`brand-mark ${light ? 'light' : ''}`} aria-label="NKB Innovation logo">
-      <span className="brand-mark__core">N</span>
-      <span className="brand-mark__orbit" />
-    </div>
+    <img className="brand-mark" src="/NKB-Photoroom.png" alt="NKB Innovation" />
   )
 }
 
@@ -121,7 +118,7 @@ function Footer() {
       <div className="container footer-grid">
         <div>
           <div className="brand-wrap footer-brand">
-            <LogoMark light />
+            <LogoMark />
             <div className="brand-copy">
               <span>{siteConfig.company.name}</span>
               <small>{siteConfig.company.tagline}</small>
