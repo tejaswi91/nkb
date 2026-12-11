@@ -1,4 +1,5 @@
-import { NavLink, Route, Routes } from 'react-router-dom'
+import { useMemo, useState } from 'react'
+import { Navigate, NavLink, Route, Routes, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
   ArrowRight,
@@ -15,8 +16,12 @@ import {
   LayoutPanelTop,
   Mail,
   MessageSquareText,
+  MoreHorizontal,
   Phone,
+  Plus,
   Rocket,
+  Search,
+  Send,
   ShieldCheck,
   Sparkles,
   TrendingUp,
@@ -347,7 +352,7 @@ function HomePage() {
                     <li key={feature}><Check size={16} /> {feature}</li>
                   ))}
                 </ul>
-                <a href="/portal" className={`button ${plan.highlight ? 'button-primary' : 'button-ghost'} full-width`}>
+                <a href={`/contact?plan=${encodeURIComponent(plan.name)}`} className={`button ${plan.highlight ? 'button-primary' : 'button-ghost'} full-width`}>
                   Choose {plan.name}
                 </a>
               </article>
@@ -410,7 +415,7 @@ function PortalPage() {
           <a href="#subscriptions"><BriefcaseBusiness size={16} /> Subscriptions</a>
           <a href="#billing"><CreditCard size={16} /> Billing</a>
           <a href="#projects"><Rocket size={16} /> Projects</a>
-          <a href="#support"><MessageSquareText size={16} /> Support</a>
+          <NavLink to="/chat-history"><MessageSquareText size={16} /> Support</NavLink>
         </nav>
       </aside>
 
@@ -558,6 +563,154 @@ function PortalPage() {
   )
 }
 
+const chatHistory = [
+  {
+    id: 1,
+    title: 'Campaign performance review',
+    preview: 'The conversion lift is strongest on...',
+    time: '10:24 AM',
+    date: 'Today',
+    unread: true,
+    messages: [
+      { role: 'assistant', text: 'Here is the latest campaign performance summary. Qualified leads increased 18.2% this month, with paid search as the strongest channel.', time: '10:18 AM' },
+      { role: 'user', text: 'Can you compare the performance of our top two campaigns?', time: '10:21 AM' },
+      { role: 'assistant', text: 'Spring Launch has a 4.8% conversion rate and 3.2x ROAS. Growth Retargeting has a 5.6% conversion rate and 3.8x ROAS, making it the stronger performer.', time: '10:24 AM' },
+    ],
+  },
+  {
+    id: 2,
+    title: 'SEO sprint planning',
+    preview: 'Three pages are ready for approval.',
+    time: 'Yesterday',
+    date: 'Yesterday',
+    unread: false,
+    messages: [
+      { role: 'assistant', text: 'The SEO sprint has reached its planning milestone. We have keyword briefs for three priority pages ready for your review.', time: '4:32 PM' },
+      { role: 'user', text: 'Please prioritize the bottom-of-funnel pages.', time: '4:35 PM' },
+      { role: 'assistant', text: 'Done. I moved service comparison and pricing intent pages to the top of the review queue.', time: '4:38 PM' },
+    ],
+  },
+  {
+    id: 3,
+    title: 'Brand refresh feedback',
+    preview: 'The final logo set is available...',
+    time: 'Aug 8',
+    date: 'Previous 7 days',
+    unread: false,
+    messages: [
+      { role: 'assistant', text: 'The final brand refresh assets are ready for review, including the logo set, color palette, and core usage guidelines.', time: '2:10 PM' },
+      { role: 'user', text: 'The warmer accent feels right. Can we see it in the landing page mockup?', time: '2:16 PM' },
+      { role: 'assistant', text: 'Absolutely. I will prepare the updated mockup and include both light and dark variants.', time: '2:18 PM' },
+    ],
+  },
+  {
+    id: 4,
+    title: 'Budget adjustment request',
+    preview: 'We recommend shifting 12% toward...',
+    time: 'Aug 5',
+    date: 'Previous 7 days',
+    unread: false,
+    messages: [
+      { role: 'assistant', text: 'Based on current lead quality, I recommend reallocating 12% of the display budget to paid search.', time: '11:05 AM' },
+      { role: 'user', text: 'What impact should we expect?', time: '11:11 AM' },
+      { role: 'assistant', text: 'At current trends, this could improve qualified lead volume by 8–10% while reducing cost per lead.', time: '11:14 AM' },
+    ],
+  },
+]
+
+function ChatHistoryPage() {
+  const [activeId, setActiveId] = useState(chatHistory[0].id)
+  const [query, setQuery] = useState('')
+  const filteredChats = useMemo(
+    () => chatHistory.filter((chat) => chat.title.toLowerCase().includes(query.toLowerCase()) || chat.preview.toLowerCase().includes(query.toLowerCase())),
+    [query],
+  )
+  const activeChat = chatHistory.find((chat) => chat.id === activeId) ?? filteredChats[0] ?? chatHistory[0]
+
+  return (
+    <div className="chat-history-page">
+      <div className="chat-history-shell glass-panel">
+        <aside className="chat-sidebar">
+          <div className="chat-sidebar-top">
+            <div>
+              <span className="eyebrow">NKB Support</span>
+              <h1>Chat history</h1>
+            </div>
+            <button type="button" className="icon-pill" aria-label="Start new chat">
+              <Plus size={18} />
+            </button>
+          </div>
+
+          <label className="chat-search">
+            <Search size={16} />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search conversations"
+              aria-label="Search conversations"
+            />
+          </label>
+
+          <div className="chat-list">
+            {filteredChats.map((chat) => (
+              <button
+                type="button"
+                key={chat.id}
+                className={`chat-list-item ${chat.id === activeChat.id ? 'active' : ''}`}
+                onClick={() => setActiveId(chat.id)}
+              >
+                <div className="chat-list-heading">
+                  <strong>{chat.title}</strong>
+                  {chat.unread && <span className="chat-unread" aria-label="Unread" />}
+                </div>
+                <p>{chat.preview}</p>
+                <time>{chat.time}</time>
+              </button>
+            ))}
+            {filteredChats.length === 0 && (
+              <div className="chat-empty">No conversations found.</div>
+            )}
+          </div>
+        </aside>
+
+        <section className="chat-conversation" aria-label={`Conversation: ${activeChat.title}`}>
+          <header className="chat-conversation-header">
+            <div className="chat-avatar">N</div>
+            <div>
+              <strong>{activeChat.title}</strong>
+              <span><i /> NKB team</span>
+            </div>
+            <button type="button" className="icon-pill" aria-label="Conversation options">
+              <MoreHorizontal size={18} />
+            </button>
+          </header>
+
+          <div className="chat-messages">
+            <div className="chat-date">{activeChat.date}</div>
+            {activeChat.messages.map((message, index) => (
+              <div key={`${message.role}-${index}`} className={`chat-message ${message.role}`}>
+                {message.role === 'assistant' && <div className="message-avatar">N</div>}
+                <div className="message-stack">
+                  <div className="message-bubble">{message.text}</div>
+                  <time>{message.time}</time>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <form className="chat-composer" onSubmit={(event) => event.preventDefault()}>
+            <input type="text" placeholder="Write a message..." aria-label="Write a message" />
+            <button type="submit" className="chat-send" aria-label="Send message">
+              <Send size={18} />
+            </button>
+          </form>
+        </section>
+      </div>
+    </div>
+  )
+}
+
 function AdminPage() {
   return (
     <div className="dashboard-shell admin-shell">
@@ -694,11 +847,40 @@ function AdminPage() {
 }
 
 function ContactPage() {
+  const [searchParams] = useSearchParams()
+  const selectedPlan = searchParams.get('plan')
+  const [submitted, setSubmitted] = useState(false)
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    const name = String(form.get('name') ?? '')
+    const company = String(form.get('company') ?? '')
+    const email = String(form.get('email') ?? '')
+    const budget = String(form.get('budget') ?? '')
+    const goals = String(form.get('goals') ?? '')
+    const subject = encodeURIComponent(`Consultation request${selectedPlan ? ` - ${selectedPlan} plan` : ''}`)
+    const body = encodeURIComponent([
+      `Name: ${name}`,
+      `Company: ${company}`,
+      `Email: ${email}`,
+      `Budget: ${budget}`,
+      selectedPlan ? `Selected plan: ${selectedPlan}` : '',
+      '',
+      'Project goals:',
+      goals,
+    ].filter(Boolean).join('\n'))
+
+    setSubmitted(true)
+    window.location.href = `mailto:${siteConfig.company.email}?subject=${subject}&body=${body}`
+  }
+
   return (
     <div className="container contact-page">
       <div className="section-head narrow">
         <span className="eyebrow">Let’s talk growth</span>
         <h2>Build the next chapter of your acquisition engine.</h2>
+        {selectedPlan ? <p className="lede">You selected the <strong>{selectedPlan}</strong> plan.</p> : null}
       </div>
 
       <div className="contact-grid">
@@ -711,25 +893,25 @@ function ContactPage() {
           </div>
         </div>
 
-        <form className="glass-panel contact-form">
+        <form className="glass-panel contact-form" onSubmit={handleSubmit}>
           <div className="input-row">
             <label>
               Full name
-              <input type="text" defaultValue="Taylor Morgan" />
+              <input name="name" type="text" required defaultValue="Taylor Morgan" />
             </label>
             <label>
               Company
-              <input type="text" defaultValue="Aster Labs" />
+              <input name="company" type="text" required defaultValue="Aster Labs" />
             </label>
           </div>
           <div className="input-row">
             <label>
               Email
-              <input type="email" defaultValue="taylor@asterlabs.com" />
+              <input name="email" type="email" required defaultValue="taylor@asterlabs.com" />
             </label>
             <label>
               Budget range
-              <select defaultValue="3k-5k">
+              <select name="budget" defaultValue={selectedPlan === 'Launch' ? '3k-5k' : selectedPlan === 'Scale' ? '10k+' : '5k-10k'}>
                 <option value="3k-5k">₹3k–₹5k</option>
                 <option value="5k-10k">₹5k–₹10k</option>
                 <option value="10k+">₹10k+</option>
@@ -738,10 +920,10 @@ function ContactPage() {
           </div>
           <label>
             Project goals
-            <textarea defaultValue="We need a stronger acquisition engine for B2B demand generation and a sharper creative system for our pipeline." rows={5} />
+            <textarea name="goals" required defaultValue={`We are interested in the ${selectedPlan ?? 'NKB'} plan and need a stronger acquisition engine for demand generation and a sharper creative system.`} rows={5} />
           </label>
           <button type="submit" className="button button-primary full-width">
-            Request consultation
+            {submitted ? 'Opening email…' : 'Request consultation'}
           </button>
         </form>
       </div>
@@ -758,8 +940,10 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/pricing" element={<HomePage />} />
           <Route path="/portal" element={<PortalPage />} />
+          <Route path="/chat-history" element={<ChatHistoryPage />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
       <Footer />

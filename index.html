@@ -8,6 +8,16 @@
   </head>
   <body>
     <div id="root"></div>
+    <script type="module">
+      const params = new URLSearchParams(window.location.search)
+      const redirectedPath = params.get('redirect')
+      if (redirectedPath) {
+        const redirectedQuery = params.get('query')
+        const redirectedHash = params.get('hash')
+        const destination = `/${redirectedPath}${redirectedQuery ? `?${redirectedQuery}` : ''}${redirectedHash ? `#${redirectedHash}` : ''}`
+        window.history.replaceState(null, '', destination)
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
