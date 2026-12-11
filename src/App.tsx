@@ -102,7 +102,7 @@ function Header() {
         </nav>
 
         <div className="header-actions">
-          <a href="mailto:hello@nkbinnovation.com" className="text-link">
+          <a href="mailto:nkbinnovation@gmail.com" className="text-link">
             Contact
           </a>
           <NavLink to="/portal" className="button button-primary">

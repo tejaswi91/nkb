@@ -2,8 +2,8 @@ export const siteConfig = {
   company: {
     name: 'NKB Innovation',
     tagline: 'Marketing, Engineered for Growth.',
-    email: 'hello@nkbinnovation.com',
-    phone: '+1 (415) 555-0148',
+    email: 'nkbinnovation@gmail.com',
+    phone: '+91 9517589636',
     location: 'San Francisco • Global growth partner',
   },
   nav: [
