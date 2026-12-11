@@ -15,6 +15,7 @@ import {
   Globe,
   LayoutPanelTop,
   Mail,
+  MessageCircle,
   MessageSquareText,
   MoreHorizontal,
   Phone,
@@ -27,6 +28,7 @@ import {
   TrendingUp,
   Users,
   Workflow,
+  X,
 } from 'lucide-react'
 import {
   Area,
@@ -149,6 +151,118 @@ function Footer() {
         </div>
       </div>
     </footer>
+  )
+}
+
+function FaqChatbot() {
+  const [isOpen, setIsOpen] = useState(false)
+  const [question, setQuestion] = useState('')
+  const [messages, setMessages] = useState([
+    { role: 'assistant', text: `Hi! I can help with NKB’s services, plans, and how to get in touch. What would you like to know?` },
+  ])
+
+  function getAnswer(value: string) {
+    const text = value.toLowerCase()
+
+    if (/price|plan|cost|subscription|pricing/.test(text)) {
+      return `Our plans are Launch (${siteConfig.plans[0].price}${siteConfig.plans[0].cadence}), Growth (${siteConfig.plans[1].price}${siteConfig.plans[1].cadence}), and Scale (${siteConfig.plans[2].price}${siteConfig.plans[2].cadence}). Visit the Pricing section to compare what’s included.`
+    }
+
+    if (/service|offer|help|do you|what can/.test(text)) {
+      return `We help with ${siteConfig.services.map((service) => service.title).join(', ')}. Tell us what you’re working on and we’ll point you in the right direction.`
+    }
+
+    if (/contact|email|call|consult|talk|book/.test(text)) {
+      return `You can reach our team at ${siteConfig.company.email} or request a consultation from the Contact page.`
+    }
+
+    if (/where|location|based/.test(text)) {
+      return `NKB Innovation is based in ${siteConfig.company.location}.`
+    }
+
+    if (/who|about|nkb|company/.test(text)) {
+      return `${siteConfig.company.name}: ${siteConfig.company.tagline} We build growth systems for modern brands.`
+    }
+
+    return `I can help with our services, plans, and contact details. For anything else, please reach our team at ${siteConfig.company.email}.`
+  }
+
+  function submitQuestion(value: string) {
+    const trimmedQuestion = value.trim()
+    if (!trimmedQuestion) return
+
+    setMessages((currentMessages) => [
+      ...currentMessages,
+      { role: 'user', text: trimmedQuestion },
+      { role: 'assistant', text: getAnswer(trimmedQuestion) },
+    ])
+    setQuestion('')
+  }
+
+  return (
+    <div className="faq-chatbot">
+      {isOpen ? (
+        <section className="faq-chat-panel" role="dialog" aria-label="NKB FAQ chatbot">
+          <header className="faq-chat-header">
+            <div className="faq-chat-avatar">N</div>
+            <div>
+              <strong>NKB Assistant</strong>
+              <span><i /> Here to help</span>
+            </div>
+            <button type="button" className="faq-chat-close" onClick={() => setIsOpen(false)} aria-label="Close chat">
+              <X size={18} />
+            </button>
+          </header>
+
+          <div className="faq-chat-messages" aria-live="polite">
+            {messages.map((message, index) => (
+              <p key={`${message.role}-${index}`} className={`faq-chat-message ${message.role}`}>
+                {message.text}
+              </p>
+            ))}
+          </div>
+
+          {messages.length === 1 ? (
+            <div className="faq-chat-prompts">
+              {['What services do you offer?', 'What are your plans?', 'How can I contact you?'].map((prompt) => (
+                <button key={prompt} type="button" onClick={() => submitQuestion(prompt)}>
+                  {prompt}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          <form
+            className="faq-chat-form"
+            onSubmit={(event) => {
+              event.preventDefault()
+              submitQuestion(question)
+            }}
+          >
+            <input
+              value={question}
+              onChange={(event) => setQuestion(event.target.value)}
+              placeholder="Ask us a question..."
+              aria-label="Ask NKB a question"
+            />
+            <button type="submit" aria-label="Send question" disabled={!question.trim()}>
+              <Send size={17} />
+            </button>
+          </form>
+        </section>
+      ) : null}
+
+      <button
+        type="button"
+        className="faq-chat-toggle"
+        onClick={() => setIsOpen((open) => !open)}
+        aria-expanded={isOpen}
+        aria-label={isOpen ? 'Close chat' : 'Open NKB chatbot'}
+      >
+        {isOpen ? <X size={23} /> : <MessageCircle size={23} />}
+        {!isOpen ? <span>Chat with us</span> : null}
+      </button>
+    </div>
   )
 }
 
@@ -944,6 +1058,7 @@ function App() {
         </Routes>
       </main>
       <Footer />
+      <FaqChatbot />
     </div>
   )
 }
